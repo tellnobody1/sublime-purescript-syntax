@@ -11,6 +11,7 @@ variables:
   lower_start: '(?:[[:lower:]]|_)'
   upper_start: '[[:upper:]]'
   ident_continue: '[[:alnum:]_'']'
+  ident_end: '(?!{{ident_continue}})'
   lower_ident: '{{lower_start}}{{ident_continue}}*'
   upper_ident: '{{upper_start}}{{ident_continue}}*'
   module_name: '{{upper_ident}}(?:\.{{upper_ident}})*'
@@ -57,18 +58,18 @@ contexts:
           pop: true
 
   module-declaration:
-    - match: '^\s*(module)\b'
+    - match: '^\s*(module){{ident_end}}'
       captures:
         1: keyword.other.module.purescript
       push:
         - meta_scope: meta.declaration.module.purescript
-        - match: '\b(where)\b'
+        - match: '\b(where){{ident_end}}'
           captures:
             1: keyword.other.where.purescript
           pop: true
         - include: comments
         - include: export-list
-        - match: '\b{{module_name}}\b'
+        - match: '\b{{module_name}}{{ident_end}}'
           scope: support.other.module.purescript
         - include: literals
         - include: keywords
@@ -94,7 +95,7 @@ contexts:
         - include: operators
 
   export-keywords:
-    - match: '\b(class|module|type)\b'
+    - match: '\b(class|module|type){{ident_end}}'
       scope: keyword.other.export.purescript
 
   data-members:
@@ -102,7 +103,7 @@ contexts:
       scope: keyword.operator.ellipsis.purescript
 
   import-declaration:
-    - match: '^\s*(import)\b'
+    - match: '^\s*(import){{ident_end}}'
       captures:
         1: keyword.control.import.purescript
       push:
@@ -110,11 +111,11 @@ contexts:
         - match: '$'
           pop: true
         - include: comments
-        - match: '\b(as|hiding)\b'
+        - match: '\b(as|hiding){{ident_end}}'
           scope: keyword.control.import.purescript
-        - match: '\b(class|type)\b'
+        - match: '\b(class|type){{ident_end}}'
           scope: keyword.other.import.purescript
-        - match: '\b{{module_name}}\b'
+        - match: '\b{{module_name}}{{ident_end}}'
           scope: support.other.module.purescript
         - include: import-list
         - include: data-members
@@ -134,7 +135,7 @@ contexts:
           scope: punctuation.section.parens.end.purescript
           pop: true
         - include: comments
-        - match: '\b(class|type)\b'
+        - match: '\b(class|type){{ident_end}}'
           scope: keyword.other.import.purescript
         - include: data-members
         - include: literals
@@ -145,14 +146,14 @@ contexts:
         - include: operators
 
   foreign-declarations:
-    - match: '^\s*(foreign)\s+(import)\s+(data)\s+({{upper_ident}})\b'
+    - match: '^\s*(foreign)\s+(import)\s+(data)\s+({{upper_ident}}){{ident_end}}'
       scope: meta.declaration.foreign.data.purescript
       captures:
         1: keyword.other.foreign.purescript
         2: keyword.other.import.purescript
         3: keyword.other.data.purescript
         4: entity.name.type.foreign.purescript
-    - match: '^\s*(foreign)\s+(import)\s+({{lower_ident}})\b'
+    - match: '^\s*(foreign)\s+(import)\s+({{lower_ident}}){{ident_end}}'
       scope: meta.declaration.foreign.value.purescript
       captures:
         1: keyword.other.foreign.purescript
@@ -160,7 +161,7 @@ contexts:
         3: entity.name.function.foreign.purescript
 
   role-declaration:
-    - match: '^\s*(type)\s+(role)\s+({{upper_ident}})\b'
+    - match: '^\s*(type)\s+(role)\s+({{upper_ident}}){{ident_end}}'
       captures:
         1: keyword.other.type.purescript
         2: keyword.other.role.purescript
@@ -170,7 +171,7 @@ contexts:
         - match: '$'
           pop: true
         - include: comments
-        - match: '\b(nominal|phantom|representational)\b'
+        - match: '\b(nominal|phantom|representational){{ident_end}}'
           scope: storage.modifier.role.purescript
         - include: names
 
@@ -189,7 +190,7 @@ contexts:
         3: keyword.operator.has-type.purescript
 
   type-declarations:
-    - match: '^\s*(data|newtype)\s+({{upper_ident}})\b'
+    - match: '^\s*(data|newtype)\s+({{upper_ident}}){{ident_end}}'
       captures:
         1: keyword.other.declaration.purescript
         2: entity.name.type.purescript
@@ -198,11 +199,11 @@ contexts:
         - match: '$'
           pop: true
         - include: comments
-        - match: '(\|)\s*({{upper_ident}})\b'
+        - match: '(\|)\s*({{upper_ident}}){{ident_end}}'
           captures:
             1: keyword.operator.union.purescript
             2: entity.name.function.constructor.purescript
-        - match: '(=)\s*({{upper_ident}})\b'
+        - match: '(=)\s*({{upper_ident}}){{ident_end}}'
           captures:
             1: keyword.operator.assignment.purescript
             2: entity.name.function.constructor.purescript
@@ -214,7 +215,7 @@ contexts:
         - include: names
         - include: punctuation
         - include: operators
-    - match: '^\s*(type)\s+({{upper_ident}})\b'
+    - match: '^\s*(type)\s+({{upper_ident}}){{ident_end}}'
       captures:
         1: keyword.other.type.purescript
         2: entity.name.type.purescript
@@ -233,17 +234,17 @@ contexts:
         - include: operators
 
   class-declarations:
-    - match: '^\s*(class)\b'
+    - match: '^\s*(class){{ident_end}}'
       captures:
         1: keyword.other.class.purescript
       push:
         - meta_scope: meta.declaration.class.purescript
-        - match: '\b(where)\b|$'
+        - match: '\b(where){{ident_end}}|$'
           captures:
             1: keyword.other.where.purescript
           pop: true
         - include: comments
-        - match: '\b{{upper_ident}}\b'
+        - match: '\b{{upper_ident}}{{ident_end}}'
           scope: entity.name.typeclass.purescript
         - include: literals
         - include: labels
@@ -255,25 +256,25 @@ contexts:
         - include: operators
 
   instance-declarations:
-    - match: '^\s*(derive)\s+(newtype)\s+(instance)\b'
+    - match: '^\s*(derive)\s+(newtype)\s+(instance){{ident_end}}'
       captures:
         1: keyword.other.derive.purescript
         2: keyword.other.newtype.purescript
         3: keyword.other.instance.purescript
       push: instance-head
-    - match: '^\s*(derive)\s+(instance)\b'
+    - match: '^\s*(derive)\s+(instance){{ident_end}}'
       captures:
         1: keyword.other.derive.purescript
         2: keyword.other.instance.purescript
       push: instance-head
-    - match: '^\s*(instance)\b'
+    - match: '^\s*(instance){{ident_end}}'
       captures:
         1: keyword.other.instance.purescript
       push: instance-head
 
   instance-head:
     - meta_scope: meta.declaration.instance.purescript
-    - match: '\b(where)\b|$'
+    - match: '\b(where){{ident_end}}|$'
       captures:
         1: keyword.other.where.purescript
       pop: true
@@ -301,7 +302,7 @@ contexts:
         - match: '$'
           pop: true
         - include: comments
-        - match: '\b(type|as)\b'
+        - match: '\b(type|as){{ident_end}}'
           scope: keyword.other.fixity.purescript
         - include: qualified-operators
         - include: qualified-names
@@ -346,7 +347,7 @@ contexts:
         - include: operators
 
   value-declarations:
-    - match: '^\s*(?!(?:ado|case|class|data|derive|do|else|false|foreign|forall|if|import|in|infix|infixl|infixr|instance|let|module|newtype|of|then|true|type|where)\b)({{lower_ident}})\b(?=.*=)'
+    - match: '^\s*(?!(?:ado|case|class|data|derive|do|else|false|foreign|forall|if|import|in|infix|infixl|infixr|instance|let|module|newtype|of|then|true|type|where){{ident_end}})({{lower_ident}}){{ident_end}}(?=.*=)'
       captures:
         1: entity.name.function.purescript
 
@@ -391,7 +392,7 @@ contexts:
       scope: constant.other.hole.purescript
 
   booleans:
-    - match: '\b(true|false)\b'
+    - match: '\b(true|false){{ident_end}}'
       scope: constant.language.boolean.purescript
 
   numbers:
@@ -403,16 +404,16 @@ contexts:
       scope: constant.numeric.integer.purescript
 
   labels:
-    - match: '\b({{lower_ident}})\b\s*(?=[:=])'
+    - match: '\b({{lower_ident}}){{ident_end}}\s*(?=[:=])'
       captures:
         1: variable.other.member.purescript
 
   keywords:
-    - match: '\b(ado|case|do|else|if|in|let|of|then)\b'
+    - match: '\b(ado|case|do|else|if|in|let|of|then){{ident_end}}'
       scope: keyword.control.purescript
-    - match: '\b(class|data|derive|foreign|import|infix|infixl|infixr|instance|module|newtype|type|where)\b'
+    - match: '\b(class|data|derive|foreign|import|infix|infixl|infixr|instance|module|newtype|type|where){{ident_end}}'
       scope: keyword.other.purescript
-    - match: '\b(forall)\b|∀'
+    - match: '\b(forall){{ident_end}}|∀'
       scope: keyword.other.forall.purescript
 
   qualified-operators:
@@ -426,21 +427,21 @@ contexts:
         2: entity.name.function.operator.purescript
 
   qualified-names:
-    - match: '\b({{module_name}})\.({{lower_ident}})\b'
+    - match: '\b({{module_name}})\.({{lower_ident}}){{ident_end}}'
       captures:
         1: support.other.module.purescript
         2: variable.other.purescript
-    - match: '\b({{module_name}})\.({{upper_ident}})\b'
+    - match: '\b({{module_name}})\.({{upper_ident}}){{ident_end}}'
       captures:
         1: support.other.module.purescript
         2: support.type.purescript
 
   names:
-    - match: '\b(Type|Constraint|Row|Symbol|Int|Number|String|Char|Boolean|Unit|Array|Record)\b'
+    - match: '\b(Type|Constraint|Row|Symbol|Int|Number|String|Char|Boolean|Unit|Array|Record){{ident_end}}'
       scope: support.type.prim.purescript
-    - match: '\b{{upper_ident}}\b'
+    - match: '\b{{upper_ident}}{{ident_end}}'
       scope: support.type.purescript
-    - match: '\b{{lower_ident}}\b'
+    - match: '\b{{lower_ident}}{{ident_end}}'
       scope: variable.other.purescript
 
   punctuation:
